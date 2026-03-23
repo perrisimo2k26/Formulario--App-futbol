@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulario de validación — App entrenadores fútbol</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6f4;
+    min-height: 100vh;
+    padding: 32px 16px;
+    color: #1a1a1a;
+  }
+  .card {
+    max-width: 640px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+  }
+  .header {
+    background: #1a5c2a;
+    padding: 32px 36px 28px;
+    color: white;
+  }
+  .header-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 14px;
+  }
+  .header p {
+    font-size: 14px;
+    line-height: 1.7;
+    opacity: 0.9;
+  }
+  .anon-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    opacity: 0.9;
+  }
+  .anon-badge::before {
+    content: "🔒";
+    font-size: 12px;
+  }
+  .body { padding: 32px 36px; }
+  .app-desc {
+    background: #f0f7f2;
+    border-left: 3px solid #1a5c2a;
+    border-radius: 0 8px 8px 0;
+    padding: 18px 20px;
+    margin-bottom: 32px;
+  }
+  .app-desc p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #333;
+    margin-bottom: 10px;
+  }
+  .app-desc p:last-child { margin-bottom: 0; }
+  .app-desc strong { color: #1a5c2a; }
+  .how-it-works {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .step {
+    flex: 1;
+    min-width: 120px;
+    background: white;
+    border: 1px solid #d4e8d8;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    font-size: 12px;
+    color: #333;
+    line-height: 1.5;
+  }
+  .step-num {
+    display: block;
+    width: 24px;
+    height: 24px;
+    background: #1a5c2a;
+    color: white;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 24px;
+    margin: 0 auto 8px;
+  }
+  .question {
+    margin-bottom: 32px;
+  }
+  .q-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a1a1a;
+    line-height: 1.45;
+    margin-bottom: 6px;
+  }
+  .q-hint {
+    font-size: 12px;
+    color: #777;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    font-size: 14px;
+    color: #333;
+    user-select: none;
+  }
+  .option:hover { border-color: #1a5c2a; background: #f0f7f2; }
+  .option input[type="radio"],
+  .option input[type="checkbox"] { accent-color: #1a5c2a; width: 16px; height: 16px; flex-shrink: 0; }
+  .scale-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .scale-btn {
+    flex: 1;
+    min-width: 36px;
+    height: 40px;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 8px;
+    background: white;
+    font-size: 14px;
+    font-weight: 600;
+    color: #555;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .scale-btn:hover { border-color: #1a5c2a; background: #f0f7f2; color: #1a5c2a; }
+  .scale-btn.selected { border-color: #1a5c2a; background: #1a5c2a; color: white; }
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #999;
+    margin-top: 4px;
+  }
+  textarea {
+    width: 100%;
+    border: 1.5px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #333;
+    resize: vertical;
+    min-height: 90px;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+  textarea:focus { border-color: #1a5c2a; }
+  textarea::placeholder { color: #bbb; }
+  .price-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .price-card {
+    border: 1.5px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .price-card:hover { border-color: #1a5c2a; background: #f0f7f2; }
+  .price-card.selected { border-color: #1a5c2a; background: #f0f7f2; }
+  .price-card input { position: absolute; opacity: 0; }
+  .price-amount {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1a5c2a;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .price-label { font-size: 12px; color: #666; line-height: 1.4; }
+  .price-free { color: #888; }
+  .divider {
+    border: none;
+    border-top: 1px solid #eee;
+    margin: 8px 0 28px;
+  }
+  .q-number {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    background: #1a5c2a;
+    color: white;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 22px;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  .q-label-row { display: flex; align-items: flex-start; margin-bottom: 6px; }
+  .submit-btn {
+    width: 100%;
+    background: #1a5c2a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-top: 8px;
+  }
+  .submit-btn:hover { background: #145022; }
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 16px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- CABECERA -->
+  <div class="header">
+    <div class="header-tag">⚽ Validación de producto · 3 minutos</div>
+    <h1>Estamos creando una app para entrenadores de fútbol y necesitamos tu opinión</h1>
+    <p>Somos dos personas que llevamos tiempo en el mundo del fútbol base y queremos saber si esta idea tiene sentido antes de lanzarla. Tu respuesta nos ayuda a construir algo útil de verdad.</p>
+    <div class="anon-badge">Respuestas anónimas · No se recogen datos personales</div>
+  </div>
+
+  <div class="body">
+
+    <!-- DESCRIPCIÓN DE LA APP -->
+    <div class="app-desc">
+      <p><strong>¿Qué es la app?</strong> Una herramienta que genera sesiones de entrenamiento completas en segundos. El entrenador elige la categoría, el contenido técnico y táctico que quiere trabajar, el número de jugadores y la duración, y la app genera automáticamente todos los ejercicios con su descripción, diagrama de campo y consignas.</p>
+      <p>Está pensada para entrenadores de fútbol base amateur, escolares y voluntarios — no para profesionales con departamento técnico.</p>
+      <div class="how-it-works">
+        <div class="step"><span class="step-num">1</span>Eliges categoría y contenido</div>
+        <div class="step"><span class="step-num">2</span>Configuras la sesión</div>
+        <div class="step"><span class="step-num">3</span>La app genera los ejercicios</div>
+        <div class="step"><span class="step-num">4</span>Los usas en el entrenamiento</div>
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- PREGUNTA 1 -->
+    <div class="question">
+      <div class="q-label-row">
+        <span class="q-number">1</span>
+        <span class="q-label">¿Cuánto tiempo dedicas normalmente a preparar una sesión de entrenamiento?</span>
+      </div>
+      <div class="q-hint">Desde que buscas ideas hasta que tienes los ejercicios listos para usar en el campo.</div>
+      <div class="options">
+        <label class="option"><input type="radio" name="q1" value="a"> Menos de 10 minutos — improviso bastante sobre la marcha</label>
+        <label class="option"><input type="radio" name="q1" value="b"> Entre 10 y 30 minutos — busco algo y lo adapto</label>
+        <label class="option"><input type="radio" name="q1" value="c"> Entre 30 y 60 minutos — me lo tomo con calma</label>
+        <label class="option"><input type="radio" name="q1" value="d"> Más de una hora — planifico con detalle</label>
+        <label class="option"><input type="radio" name="q1" value="e"> No preparo las sesiones con antelación</label>
+      </div>
+    </div>
+
+    <!-- PREGUNTA 2 -->
+    <div class="question">
+      <div class="q-label-row">
+        <span class="q-number">2</span>
+        <span class="q-label">Si una app generase la sesión completa en 10 segundos, ¿la usarías?</span>
+      </div>
+      <div class="q-hint">Imagina que el resultado son 5-6 ejercicios con diagrama de campo, descripción y consignas, adaptados a tu categoría.</div>
+      <div class="options">
+        <label class="option"><input type="radio" name="q2" value="a"> Sí, la usaría como punto de partida y la ajustaría a mi gusto</label>
+        <label class="option"><input type="radio" name="q2" value="b"> Sí, la usaría tal cual si la calidad es buena</label>
+        <label class="option"><input type="radio" name="q2" value="c"> Depende — necesito verla antes de decidir</label>
+        <label class="option"><input type="radio" name="q2" value="d"> Probablemente no — prefiero preparar las sesiones yo mismo</label>
+        <label class="option"><input type="radio" name="q2" value="e"> No — no preparo las sesiones con antelación</label>
+      </div>
+    </div>
+
+    <!-- PREGUNTA 3 — PRECIO -->
+    <div class="question">
+      <div class="q-label-row">
+        <span class="q-number">3</span>
+        <span class="q-label">¿Cuánto estarías dispuesto a pagar por acceso ilimitado a la app?</span>
+      </div>
+      <div class="q-hint">La app tendría un plan gratuito con 3 sesiones al mes. El plan de pago daría acceso ilimitado, historial y exportación a PDF.</div>
+      <div class="price-grid">
+        <label class="price-card">
+          <input type="radio" name="q3" value="gratis">
+          <div class="price-amount price-free">Gratis</div>
+          <div class="price-label">Solo usaría el plan gratuito</div>
+        </label>
+        <label class="price-card">
+          <input type="radio" name="q3" value="1.99">
+          <div class="price-amount">1,99 €<span style="font-size:13px;font-weight:400;color:#666">/mes</span></div>
+          <div class="price-label">Lo pagaría sin dudarlo</div>
+        </label>
+        <label class="price-card">
+          <input type="radio" name="q3" value="3.99">
+          <div class="price-amount">3,99 €<span style="font-size:13px;font-weight:400;color:#666">/mes</span></div>
+          <div class="price-label">Lo pagaría si la calidad lo justifica</div>
+        </label>
+        <label class="price-card">
+          <input type="radio" name="q3" value="4.99+">
+          <div class="price-amount">4,99 €+<span style="font-size:13px;font-weight:400;color:#666">/mes</span></div>
+          <div class="price-label">Pagaría más si hay funcionalidades extra</div>
+        </label>
+      </div>
+    </div>
+
+    <!-- PREGUNTA 4 — ABIERTA -->
+    <div class="question">
+      <div class="q-label-row">
+        <span class="q-number">4</span>
+        <span class="q-label">¿Qué es lo que más te falta hoy cuando preparas un entrenamiento? ¿Hay algo que una app así debería tener sí o sí?</span>
+      </div>
+      <div class="q-hint">Respuesta libre — cuanto más concreto, más nos ayuda. No hay respuestas malas.</div>
+      <textarea placeholder="Escribe aquí tu respuesta..."></textarea>
+    </div>
+
+    <button class="submit-btn">Enviar respuestas →</button>
+    <p class="footer-note">Respuesta anónima · Sin registro · Sin datos personales<br>Gracias por tu tiempo — nos ayuda más de lo que imaginas.</p>
+
+  </div>
+</div>
+
+<script>
+  // Selección visual de opciones
+  document.querySelectorAll('.option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const name = opt.querySelector('input').name;
+      document.querySelectorAll(`.option input[name="${name}"]`).forEach(i => {
+        i.closest('.option').style.borderColor = '#e0e0e0';
+        i.closest('.option').style.background = 'white';
+      });
+      opt.style.borderColor = '#1a5c2a';
+      opt.style.background = '#f0f7f2';
+    });
+  });
+
+  // Selección visual de precios
+  document.querySelectorAll('.price-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.price-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+    });
+  });
+</script>
+
+</body>
+</html>
